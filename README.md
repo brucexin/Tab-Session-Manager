@@ -66,3 +66,54 @@ You can contribute by translating Tab Session Manager on **[Crowdin](https://cro
 ## Privacy Policy
 
 [Privacy Policy](https://tab-session-manager.sienori.com/privacy-policy) of Tab Session Manager
+
+## Packaging / creating a Chrome .crx
+
+The repository provides two ways to pack the built Chrome extension into a .crx (and generate a .pem key).
+
+- The project build already produces a zip suitable for Chrome Web Store upload in `dist/` when you run:
+
+```powershell
+npm run build
+```
+
+- To create a local `.crx` file you can either use the included PowerShell helper or the cross-platform Node helper.
+
+PowerShell helper (Windows)
+
+```powershell
+# Uses the PowerShell script bundled into package.json
+npm run pack:chrome
+```
+
+Node helper (cross-platform)
+
+```powershell
+# Extracts the latest chrome zip from dist/ and calls Chrome/Chromium to pack it
+npm run pack:chrome:node
+```
+
+Environment variables
+
+- `CHROME_PATH` — optional path to the Chrome/Chromium executable if it's not in a standard location.
+- `PACK_KEY` — optional path to an existing `.pem` private key to sign the CRX. If omitted Chrome will generate a new `.pem` and `.crx` will be created with that key.
+
+Examples (PowerShell)
+
+```powershell
+# Build the extension
+npm run build
+
+# Pack using Node script, letting Chrome generate a key
+npm run pack:chrome:node
+
+# Pack using a specific Chrome binary and an existing key
+$env:CHROME_PATH='C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'
+$env:PACK_KEY='E:\\\iles\\my-ext-key.pem'
+npm run pack:chrome:node
+```
+
+Notes
+
+- The `pack:chrome:node` script depends on the Chrome/Chromium binary supporting `--pack-extension` (standard on official Chrome/Chromium builds).
+- Use the produced zip (`dist/tab_session_manager-for-chrome-<version>.zip`) to upload to the Chrome Web Store rather than a `.crx` when publishing.
